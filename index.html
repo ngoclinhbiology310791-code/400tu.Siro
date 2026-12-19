@@ -271,6 +271,18 @@
         .game-option:active{transform:translateY(4px);box-shadow:0 3px 0 #a9d8ef}
         .game-option.correct{border-color:#35d6b5;background:#dcfff4;box-shadow:0 0 22px rgba(53,214,181,.75)}
         .timer{background:#fff;color:#0a6f96;border-color:#8fd0ee}
+        /* Đồng hồ đếm ngược: số to + thanh băng tan dần, thấy được từ xa */
+        .timer{font-size:24px;font-weight:900;min-width:104px;padding:7px 14px;transition:background .25s,color .25s,border-color .25s,transform .15s}
+        .timer.tick{transform:scale(1.12)}
+        .timer.danger{animation:none;background:#e63946;color:#fff;border-color:#fff;box-shadow:0 0 0 3px #e63946,0 8px 18px rgba(230,57,70,.45)}
+        .timer.danger.tick{transform:scale(1.18)}
+        .ice-bar{height:18px;border-radius:999px;background:rgba(10,74,112,.16);border:2px solid #fff;box-shadow:inset 0 2px 5px rgba(10,74,112,.25),0 3px 8px rgba(10,80,120,.12);overflow:hidden;margin:-6px 0 16px}
+        .ice-fill{height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#17a8c4,#35d6b5 70%,#8fe0ff);box-shadow:inset 0 3px 3px rgba(255,255,255,.8);transition:width .12s linear}
+        .ice-bar.warn .ice-fill{background:linear-gradient(90deg,#ff9800,#ffc53d)}
+        .ice-bar.danger .ice-fill{background:linear-gradient(90deg,#e63946,#ff7a59)}
+        .tick-toggle{border:2px solid #fff;background:rgba(255,255,255,.9);color:#0a6f96;border-radius:999px;width:42px;height:42px;font-size:18px;cursor:pointer;box-shadow:0 4px 0 #a9d8ef;flex:0 0 auto}
+        .tick-toggle:active{transform:translateY(3px);box-shadow:0 1px 0 #a9d8ef}
+        .timer-wrap{display:flex;align-items:center;gap:8px}
         .feedback-box{background:linear-gradient(170deg,#fff,#e6f8ff);border:3px solid #8fe0ff;box-shadow:0 14px 30px rgba(10,110,160,.2)}
         .memory-card{background:linear-gradient(150deg,#0b5578,#0e8fa8);border:3px solid #bdeaff;color:#fff;box-shadow:0 7px 0 #064a68,0 12px 20px rgba(10,80,120,.25)}
         .memory-card.flipped{background:#fff;color:var(--deep);border-color:#8fe0ff}
@@ -340,7 +352,7 @@
         
         <div id="tab-game" class="tab-content">
             <div id="game-play-area-1">
-                <div class="game-header"><div>Câu: <span id="g1-q-count">1</span>/<span id="g1-q-total">20</span></div><div class="timer" id="g1-timer-box">⏳ <span id="g1-timer">12</span>s</div></div>
+                <div class="game-header"><div>Câu: <span id="g1-q-count">1</span>/<span id="g1-q-total">20</span></div><div class="timer-wrap"><button type="button" class="tick-toggle" id="tick-toggle" data-tick-toggle onclick="toggleTick()" title="Bật/tắt tiếng tích tắc" aria-label="Bật hoặc tắt tiếng tích tắc">🔊</button><div class="timer" id="g1-timer-box" role="timer" aria-label="Thời gian còn lại">⏳ <span id="g1-timer">12</span>s</div></div></div><div class="ice-bar" id="g1-ice-bar" aria-hidden="true"><div class="ice-fill" id="g1-ice-fill"></div></div>
                 <div style="text-align:center; margin-bottom:15px;">
                     <button class="speak-btn" style="width:86px; height:86px; border-radius:50%; font-size:34px; padding:0;" onclick="playGameAudio()" title="Nghe lại từ" aria-label="Nghe lại từ">🔊</button>
                     <div id="g1-question-box" style="margin:12px auto 8px; padding:12px 16px; background:#e3f2fd; border:3px solid #90caf9; border-radius:18px; max-width:620px;">
@@ -360,7 +372,7 @@
 
         <div id="tab-game2" class="tab-content">
             <div id="game-play-area-2">
-                <div class="game-header"><div>Câu: <span id="g2-q-count">1</span>/<span id="g2-q-total">20</span></div><div class="timer" id="g2-timer-box">⏳ <span id="g2-timer">7</span>s</div></div>
+                <div class="game-header"><div>Câu: <span id="g2-q-count">1</span>/<span id="g2-q-total">20</span></div><div class="timer-wrap"><button type="button" class="tick-toggle" data-tick-toggle onclick="toggleTick()" title="Bật/tắt tiếng tích tắc" aria-label="Bật hoặc tắt tiếng tích tắc">🔊</button><div class="timer" id="g2-timer-box" role="timer" aria-label="Thời gian còn lại">⏳ <span id="g2-timer">7</span>s</div></div></div><div class="ice-bar" id="g2-ice-bar" aria-hidden="true"><div class="ice-fill" id="g2-ice-fill"></div></div>
                 <div style="text-align:center;"><div id="g2-big-img" style="font-size:100px; margin-bottom:5px;">❓</div><p style="font-weight:bold; font-size:18px;">Hình này là gì nhỉ?</p></div>
                 <div class="game-options" id="g2-options"></div>
                 <div class="feedback-box" id="g2-fb"><div class="praise-text" id="g2-praise"></div><div id="g2-ex-container"></div><p style="text-align:center; font-size:14px; color:red; font-style:italic; font-weight:bold;">Chuyển câu sau 4 giây...</p></div>
@@ -8181,18 +8193,76 @@
         if(gType === 1) playGameAudio(); startTimer();
     }
 
+    /* Một bộ hẹn giờ duy nhất, tính theo mốc thời gian thật nên không trôi
+       và không nhân đôi khi bé chạm nhanh giữa các tab. Hết giờ là lượt
+       đó kết thúc thật: hiện đáp án, không cộng điểm, rồi sang câu kế. */
+    let gTotalTime = 12, gDeadline = 0, gLastSecond = -1, tickCtx = null;
+    let tickOn = localStorage.getItem('gauTrangTick') !== 'off';
+    function renderTickToggles() {
+        document.querySelectorAll('[data-tick-toggle]').forEach(b => {
+            b.innerText = tickOn ? '🔊' : '🔇';
+            b.setAttribute('aria-pressed', tickOn ? 'true' : 'false');
+            b.title = tickOn ? 'Đang có tiếng tích tắc — chạm để tắt' : 'Đang tắt tiếng tích tắc — chạm để bật';
+        });
+    }
+    function toggleTick() {
+        tickOn = !tickOn;
+        localStorage.setItem('gauTrangTick', tickOn ? 'on' : 'off');
+        renderTickToggles();
+        if (tickOn) playTick(true);
+    }
+    function playTick(urgent) {
+        if (!tickOn) return;
+        try {
+            tickCtx = tickCtx || new (window.AudioContext || window.webkitAudioContext)();
+            if (tickCtx.state === 'suspended') tickCtx.resume();
+            const o = tickCtx.createOscillator(), g = tickCtx.createGain(), t = tickCtx.currentTime;
+            o.type = 'sine'; o.frequency.value = urgent ? 1560 : 1040;
+            g.gain.setValueAtTime(urgent ? 0.14 : 0.055, t);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + (urgent ? 0.14 : 0.08));
+            o.connect(g).connect(tickCtx.destination); o.start(t); o.stop(t + 0.16);
+        } catch (e) { /* máy không cho phát tiếng thì đồng hồ hình vẫn chạy */ }
+    }
+    function paintTimer(remainMs) {
+        const box = document.getElementById(`g${gType}-timer-box`);
+        const num = document.getElementById(`g${gType}-timer`);
+        const bar = document.getElementById(`g${gType}-ice-bar`);
+        const fill = document.getElementById(`g${gType}-ice-fill`);
+        if (!box || !num) return;
+        const secs = Math.max(0, Math.ceil(remainMs / 1000));
+        num.innerText = secs;
+        gTimeLeft = secs;
+        if (fill) fill.style.width = Math.max(0, Math.min(100, remainMs / (gTotalTime * 1000) * 100)) + '%';
+        box.classList.toggle('danger', secs <= 3 && remainMs > 0);
+        if (bar) { bar.classList.toggle('danger', secs <= 3); bar.classList.toggle('warn', secs > 3 && secs <= 5); }
+        if (secs !== gLastSecond) {
+            const first = gLastSecond === -1;
+            gLastSecond = secs;
+            if (!first && secs > 0) {
+                box.classList.add('tick');
+                setTimeout(() => box.classList.remove('tick'), 150);
+                playTick(secs <= 3);
+            }
+        }
+    }
     function startTimer() {
-        gTimeLeft = (gType === 1) ? 12 : 7; const box = document.getElementById(`g${gType}-timer-box`);
-        box.classList.remove('danger'); document.getElementById(`g${gType}-timer`).innerText = gTimeLeft;
+        clearInterval(gTimer); gTimer = null;
+        gTotalTime = (gType === 1) ? 12 : 7;
+        gDeadline = performance.now() + gTotalTime * 1000;
+        gLastSecond = -1;
+        renderTickToggles();
+        paintTimer(gTotalTime * 1000);
+        const typeAtStart = gType;
         gTimer = setInterval(() => {
-            gTimeLeft--; document.getElementById(`g${gType}-timer`).innerText = gTimeLeft;
-            if(gTimeLeft <= 5) box.classList.add('danger');
-            if(gTimeLeft <= 0) { clearInterval(gTimer); if(gType === 1 && !gAnswered) { playGameAudio(); startTimer(); } else handleTime(); }
-        }, 1000);
+            if (gType !== typeAtStart || gAnswered) { clearInterval(gTimer); gTimer = null; return; }
+            const remain = gDeadline - performance.now();
+            paintTimer(Math.max(0, remain));
+            if (remain <= 0) { clearInterval(gTimer); gTimer = null; handleTime(); }
+        }, 100);
     }
 
     function checkAns(o, el) {
-        if(gAnswered) return; gAnswered = true; clearInterval(gTimer);
+        if(gAnswered) return; gAnswered = true; clearInterval(gTimer); gTimer = null;
         const p = document.getElementById(`g${gType}-praise`);
         if(o.en === gTarget.en) { el.classList.add('correct'); p.innerText = "Giỏi quá! 👏 " + gTarget.en + " (" + gTarget.vi + ")"; p.style.color="#4caf50"; gScore++; speakWord(gTarget); }
         else { el.classList.add('wrong'); p.innerText = "Tiếc quá! Đáp án: " + gTarget.en + " (" + gTarget.vi + ")"; p.style.color="#f44336"; speakWord(gTarget);
@@ -8207,7 +8277,7 @@
     function handleTime() {
         if(gAnswered) return; gAnswered = true;
         const p = document.getElementById(`g${gType}-praise`);
-        p.innerText = "⏰ HẾT GIỜ! Đó là: " + gTarget.en + " (" + gTarget.vi + ")"; p.style.color="#f44336"; speakWord(gTarget);
+        p.innerText = "⏰ Hết giờ rồi! Từ này là " + gTarget.en + " (" + gTarget.vi + "). Câu sau mình nhanh hơn nhé! 💪"; p.style.color="#e63946"; speakWord(gTarget);
         document.querySelectorAll(`#g${gType}-options .game-option`).forEach(b => { 
             const isCorrect = gType === 1 ? (b.dataset.en === gTarget.en) : (b.innerText === gTarget.en);
             if(isCorrect) b.classList.add('correct'); 
@@ -8240,7 +8310,7 @@
     }
 
     function playGameAudio() { if(gTarget) speakWord(gTarget); }
-    function stopTimers() { clearInterval(gTimer); clearTimeout(gAuto); }
+    function stopTimers() { clearInterval(gTimer); gTimer = null; clearTimeout(gAuto); gAuto = null; }
 
     // --- GAME ENGINE 3: THẺ NHỚ ---
     function initMemoryGame() {

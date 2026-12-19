@@ -8,7 +8,7 @@ Bản này là app của một bé, Siro 7 tuổi, và giữ nguyên cấu trúc
 
 Chạm Nghe Hình là chơi ngay. App đọc đúng từ cần chọn bằng giọng tiếng Anh tốt nhất máy có, chậm và rõ, rồi bé chọn một trong bốn hình lớn. Chữ tiếng Anh không nằm dưới hình, nên bé thật sự phải nghe. Nút loa chỉ đọc lại từ đó, và sau khi chọn, app đọc lại từ, hiện từ cùng nghĩa và câu ví dụ, rồi tự sang câu kế sau bốn giây như bản gốc.
 
-Đồng hồ 12 giây vẫn còn để giữ nhịp nhanh. Chỉ có một chỗ được sửa: khi hết giờ ở trò nghe, app không chấm sai hay tự bỏ qua câu nữa, mà đọc lại từ và chạy đồng hồ lại, vì một đứa trẻ chưa quen nghe cần nghe thêm một lần chứ không cần bị tước lượt.
+Đồng hồ 12 giây đếm ngược thật, với số giây to, thanh băng tan dần ngay dưới nó và tiếng tích tắc nhỏ tắt được bằng nút loa cạnh đồng hồ. Ba giây cuối đồng hồ chuyển đỏ và nhấp lên theo từng giây. Hết giờ thì lượt đó kết thúc: app hiện hình đúng, đọc lại từ kèm nghĩa và ví dụ, không cộng điểm, rồi tự sang câu kế sau bốn giây. Bấm nút loa nghe lại từ không cộng thêm giờ, nên bé phải quyết định nhanh. Trò Ghép Chữ dùng cùng đồng hồ này với 7 giây như bản gốc.
 
 ![Nghe Hình trước khi chọn](docs/screenshots/nghe-hinh-truoc-khi-chon.png)
 
